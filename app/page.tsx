@@ -14,17 +14,20 @@ import HobbyForm from "./components/HobbyForm";
 import html2canvas from "html2canvas-pro";
 import jsPDF from "jspdf";
 import confetti from "canvas-confetti"
+import { CVTemplates, TemplateType, templateOptions } from './templates/CVTemplates';
+import React from "react";
 
 export default function Home() {
   const [personalDetails, setPersonalDetails] = useState<PersonalDetails>(personalDetailsPreset)
   const [file, setFile] = useState<File | null>(null)
-  const [theme, setTheme] = useState<string>('cupcake')
-  const [zoom, setZoom] = useState<number>(163)
+  const [theme, setTheme] = useState<string>('light')
+  const [zoom, setZoom] = useState<number>(100)
   const [experiences, setExperience] = useState<Experience[]>(experiencesPreset)
   const [educations, setEducations] = useState<Education[]>(educationsPreset)
   const [languages, setLanguages] = useState<Language[]>(languagesPreset)
   const [skills, setSkills] = useState<Skill[]>(skillsPreset)
   const [hobbies, setHobbies] = useState<Hobby[]>(hobbiesPreset);
+  const [templateType, setTemplateType] = useState<TemplateType>("modern")
 
   useEffect(() => {
     const defaultImageUrl = '/profile.jpg'
@@ -136,229 +139,200 @@ export default function Home() {
 
 
   return (
-    <div>
-      <div className="hidden lg:block">
-        <section className="flex items-center h-screen">
+    <div className="flex h-screen overflow-hidden">
+      {/* Sidebar avec les formulaires */}
+      <div className="w-1/2 h-full overflow-y-auto p-6 bg-app-background">
+        <div className="max-w-2xl mx-auto">
+          {/* Header */}
+          <header className="text-center mb-8">
+            <h1 className="text-3xl font-bold text-app-primary mb-2">CV Builder</h1>
+            <p className="text-lg text-app-text">Créez votre CV professionnel en quelques clics</p>
+          </header>
 
-          <div className="w-1/3 h-full p-10 bg-base-200 scrollable no-scrollbar ">
-            <div className="mb-4 flex justify-between items-center">
-              <h1 className="text-2xl font-bold italic">
-                CV
-                <span className="text-primary">Builder</span>
-
-              </h1>
-
-              <button className="btn btn-primary" onClick={() => (document.getElementById('my_modal_3') as HTMLDialogElement).showModal()}>
-                Prévisualiser
-                <Eye className="w-4" />
-              </button>
+          {/* Selectors */}
+          <div className="flex gap-4 mb-8">
+            <div className="flex-1">
+              <label className="block text-app-text mb-2 font-medium">Thème</label>
+              <select 
+                className="select select-bordered w-full"
+                value={theme}
+                onChange={(e) => setTheme(e.target.value)}
+              >
+                {themes.map((themeName) => (
+                  <option key={themeName} value={themeName}>
+                    {themeName}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="flex  flex-col gap-6 rounded-lg">
+            <div className="flex-1">
+              <label className="block text-app-text mb-2 font-medium">Template</label>
+              <select 
+                className="select select-bordered w-full"
+                value={templateType}
+                onChange={(e) => setTemplateType(e.target.value as TemplateType)}
+              >
+                {templateOptions.map((template) => (
+                  <option key={template.id} value={template.id}>
+                    {template.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
-              <div className="flex justify-between items-center">
-                <h1 className="badge badge-primary badge-outline">Qui êtes-vous ?</h1>
-                <button
-                  onClick={handleResetPersonalDetails}
-                  className="btn btn-primary btn-sm">
-                  <RotateCw className="w-4" />
-                </button>
-              </div>
-
+          {/* Form Sections */}
+          <div className="space-y-6">
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <h2 className="text-xl font-bold text-app-primary mb-4">Informations Personnelles</h2>
               <PersonalDetailsForm
                 personalDetails={personalDetails}
                 setPersonalDetails={setPersonalDetails}
                 setFile={setFile}
               />
+            </div>
 
-              <div className="flex justify-between items-center">
-                <h1 className="badge badge-primary badge-outline">Expériences</h1>
-                <button
-                  onClick={handleResetExperiences}
-                  className="btn btn-primary btn-sm">
-                  <RotateCw className="w-4" />
-                </button>
-              </div>
-
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <h2 className="text-xl font-bold text-app-primary mb-4">Expérience Professionnelle</h2>
               <ExperienceForm
                 experience={experiences}
                 setExperiences={setExperience}
               />
+            </div>
 
-
-              <div className="flex justify-between items-center">
-                <h1 className="badge badge-primary badge-outline">Éducations</h1>
-                <button
-                  onClick={handleResetEducations}
-                  className="btn btn-primary btn-sm">
-                  <RotateCw className="w-4" />
-                </button>
-              </div>
-
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <h2 className="text-xl font-bold text-app-primary mb-4">Formation</h2>
               <EducationForm
                 educations={educations}
                 setEducations={setEducations}
               />
+            </div>
 
-              <div className="flex justify-between items-center">
-                <h1 className="badge badge-primary badge-outline">Langues</h1>
-                <button
-                  onClick={handleResetLanguages}
-                  className="btn btn-primary btn-sm">
-                  <RotateCw className="w-4" />
-                </button>
-              </div>
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <h2 className="text-xl font-bold text-app-primary mb-4">Compétences</h2>
+              <SkillForm skills={skills} setSkills={setSkills} />
+            </div>
 
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <h2 className="text-xl font-bold text-app-primary mb-4">Langues</h2>
               <LanguageForm
                 languages={languages}
                 setLanguages={setLanguages}
               />
-
-              <div className="flex justify-between">
-
-                <div className="w-1/2">
-                  <div className="flex justify-between items-center">
-                    <h1 className="badge badge-primary badge-outline">Compétences</h1>
-                    <button
-                      onClick={handleResetSkills}
-                      className="btn btn-primary btn-sm">
-                      <RotateCw className="w-4" />
-                    </button>
-                  </div>
-                  <SkillForm skills={skills} setSkills={setSkills} />
-                </div>
-
-                <div className="ml-4 w-1/2">
-                  <div className="flex justify-between items-center">
-                    <h1 className="badge badge-primary badge-outline">Loisirs</h1>
-                    <button
-                      onClick={handleResetHobbies}
-                      className="btn btn-primary btn-sm">
-                      <RotateCw className="w-4" />
-                    </button>
-                  </div>
-                  <HobbyForm hobbies={hobbies} setHobbies={setHobbies} />
-                </div>
-
-
-
-              </div>
-
-
             </div>
 
-          </div>
-
-          <div className="w-2/3 h-full bg-base-100 bg-[url('/file.svg')] bg-cover  bg-center scrollable-preview relative">
-
-
-            <div className="flex items-center justify-center fixed z-[9999] top-5 right-5">
-              <input
-                type="range"
-                min={50}
-                max={200}
-                value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-                className="range range-xs range-primary" />
-              <p className="ml-4 text-sm text-primary">{zoom}%</p>
-            </div>
-
-            <select
-              value={theme}
-              onChange={(e) => setTheme(e.target.value)}
-              className="select select-bordered fixed z-[9999] select-sm top-12 right-5"
-            >
-              {themes.map((themeName) => (
-                <option key={themeName} value={themeName}>
-                  {themeName}
-                </option>
-              ))}
-            </select>
-
-            <div
-              className="flex justify-center items-center"
-              style={{
-                transform: `scale(${zoom / 200})`
-              }}
-            >
-              <CVPreview
-                personalDetails={personalDetails}
-                file={file}
-                theme={theme}
-                experiences={experiences}
-                educations={educations}
-                languages={languages}
-                hobbies={hobbies}
-                skills={skills}
-
-              />
-            </div>
-
-          </div>
-
-        </section>
-
-
-
-
-        <dialog id="my_modal_3" className="modal">
-          <div className="modal-box w-full max-w-6xl mx-auto px-4 sm;px-6 lg:px-8">
-            <form method="dialog">
-              {/* if there is a button in form, it will close the modal */}
-              <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
-            </form>
-
-            <div className="mt-5">
-              <div className="flex justify-end mb-5">
-                <button onClick={handleDownloadPdf} className="btn btn-primary">
-                  Télécharger
-                  <Save className='w-4' />
-                </button>
-              </div>
-
-              <div className="w-full max-x-full overflow-auto">
-                <div className="w-full max-w-full flex justify-center items-center">
-                  <CVPreview
-                    personalDetails={personalDetails}
-                    file={file}
-                    theme={theme}
-                    experiences={experiences}
-                    educations={educations}
-                    languages={languages}
-                    hobbies={hobbies}
-                    skills={skills}
-                    download={true}
-                    ref={cvPreviewRef}
-
-                  />
-                </div>
-              </div>
-
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <h2 className="text-xl font-bold text-app-primary mb-4">Centres d'intérêt</h2>
+              <HobbyForm hobbies={hobbies} setHobbies={setHobbies} />
             </div>
           </div>
-        </dialog>
 
-      </div>
-
-      <div className="lg:hidden">
-        <div className="hero bg-base-200 min-h-screen">
-          <div className="hero-content text-center">
-            <div className="max-w-md">
-              <h1 className="text-3xl font-bold">Désolé, le CV Builder est uniquement accessible sur ordinateur.</h1>
-              <Image
-                src="/sad-sorry.gif"
-                width={500}
-                height={500}
-                alt="Picture of the author"
-                className="mx-auto my-6"
-              />
-              <p className="py-6">
-                Pour créer et personnaliser votre CV, veuillez utiliser un ordinateur. Nous vous remercions de votre compréhension.
-              </p>
+          {/* Actions */}
+          <div className="sticky bottom-0 bg-app-background pt-4 pb-6 mt-6">
+            <div className="flex justify-end gap-4">
+              <button 
+                onClick={() => (document.getElementById('my_modal_3') as HTMLDialogElement).showModal()}
+                className="btn bg-app-primary text-white hover:bg-app-primary/90"
+              >
+                Prévisualiser
+              </button>
+              <button 
+                onClick={handleDownloadPdf}
+                className="btn bg-app-accent text-white hover:bg-app-accent/90"
+              >
+                Télécharger PDF
+              </button>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Preview Panel */}
+      <div className="w-1/2 h-full bg-gray-100 p-6 overflow-hidden">
+        <div className="h-full flex flex-col">
+          {/* Preview Controls */}
+          <div className="bg-white rounded-lg shadow-md p-4 mb-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-app-primary">Prévisualisation</h2>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-app-text">Zoom:</span>
+                  <input
+                    type="range"
+                    min={50}
+                    max={200}
+                    value={zoom}
+                    onChange={(e) => setZoom(Number(e.target.value))}
+                    className="range range-xs range-primary w-32"
+                  />
+                  <span className="text-sm text-app-text">{zoom}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Preview Content */}
+          <div className="flex-1 overflow-auto bg-white rounded-lg shadow-md">
+            <div className="flex justify-center items-start min-h-full p-6">
+              <div
+                style={{
+                  transform: `scale(${zoom / 100})`,
+                  transformOrigin: 'top center',
+                  transition: 'transform 0.2s ease-in-out'
+                }}
+              >
+                {React.createElement(CVTemplates[templateType], {
+                  personalDetails,
+                  file,
+                  theme,
+                  experiences,
+                  educations,
+                  languages,
+                  hobbies,
+                  skills,
+                  ref: cvPreviewRef
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Preview Modal */}
+      <dialog id="my_modal_3" className="modal">
+        <div className="modal-box w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <form method="dialog">
+            <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+          </form>
+
+          <div className="mt-5">
+            <div className="flex justify-end mb-5">
+              <button onClick={handleDownloadPdf} className="btn bg-app-accent text-white hover:bg-app-accent/90">
+                Télécharger
+                <Save className='w-4' />
+              </button>
+            </div>
+
+            <div className="w-full max-x-full overflow-auto">
+              <div className="w-full max-w-full flex justify-center items-center">
+                {React.createElement(CVTemplates[templateType], {
+                  personalDetails,
+                  file,
+                  theme,
+                  experiences,
+                  educations,
+                  languages,
+                  hobbies,
+                  skills,
+                  download: true,
+                  ref: cvPreviewRef
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

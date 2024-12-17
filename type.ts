@@ -44,3 +44,5 @@ export type Hobby = {
     id?: string;
     name: string;
 };
+
+export type TemplateType = "modern" | "minimal" | "creative" | "simple" | "professional" | "colorful";

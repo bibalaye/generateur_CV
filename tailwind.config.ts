@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 
-export default {
+const config: Config = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,14 +9,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        'app-primary': '#27AE60',
+        'app-background': '#F9F5F0',
+        'app-text': '#333333',
+        'app-accent': '#E67E22',
       },
     },
   },
-  plugins: [
-    require('daisyui'),
-  ],
+  plugins: [require("daisyui")],
   daisyui: {
     themes: [
       "light",
@@ -48,9 +48,8 @@ export default {
       "night",
       "coffee",
       "winter",
-      "dim",
-      "nord",
-      "sunset",
     ],
   },
-} satisfies Config;
+};
+
+export default config;
